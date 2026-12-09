@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Lumen Panel
+GenericName=Razer Lighting & Mouse Control
+Comment=Control lighting, DPI, polling rate and profiles for Razer devices
+Exec=@BINDIR@/lumen-panel
+Icon=input-gaming
+Terminal=false
+Categories=Settings;HardwareSettings;Utility;
+Keywords=razer;openrazer;chroma;rgb;dpi;mouse;keyboard;lighting;
+StartupWMClass=io.github.danielstevenscapaz.LumenPanel
