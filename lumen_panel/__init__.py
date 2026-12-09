@@ -8,4 +8,4 @@ gi.require_version("Adw", "1")
 gi.require_version("Gdk", "4.0")
 gi.require_version("Pango", "1.0")
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"

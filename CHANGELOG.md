@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] — 2026-12-09
+
+### Added
+- Application icon: a dark tile with three lit slats and light escaping the
+  top, installed into the hicolor icon theme and used as the window icon.
+
+### Changed
+- Theme-follow hook is installed as `lumen-panel-theme-hook.sh` in both
+  `theme-set.d` and `post-boot.d`; it no longer uses the old
+  `20-razer-theme-sync` filename.
+
+### Fixed
+- Writing a value a device already reports (DPI, polling rate, game/macro mode)
+  is skipped, because some devices reject it with "Invalid argument" — this
+  showed up as an error when applying a profile.
+
 ## [0.2.0] — 2026-12-09
 
 First public release, published as **Lumen Panel**. The project was developed
@@ -29,8 +45,6 @@ in behaviour.
 - Signature-aware effect discovery: the number of colour pickers follows the
   daemon's actual method arguments (e.g. BlackWidow 2013's argument-less
   `setStatic`), not just the catalogue default.
-- Application icon: a dark tile with three lit slats and light escaping the
-  top, installed into the hicolor icon theme and used as the window icon.
 - Mock Naga Hex V2 and BlackWidow 2013 devices, plus Wheel and Breathing
   (three colours) on the mock Ornata, for hardware-free testing of the new
   effects.
@@ -44,17 +58,12 @@ in behaviour.
   device title fits the header at the compact window size.
 - X11 windows report the `lumen-panel` window class instead of `__main__.py`.
 - Relicensed under MIT, with a trademark disclaimer.
-- Theme-follow hook is installed as `lumen-panel-theme-hook.sh` in both
-  `theme-set.d` and `post-boot.d`; it no longer uses the old
-  `20-razer-theme-sync` filename.
 
 ### Fixed
 - Mock runs (`--mock`) no longer write DPI stages into the real configuration
   directory.
 - The hardware test no longer writes profiles into the real configuration
   directory, and restores the device state it found.
-- Writing a value a device already reports (DPI, polling rate, game/macro mode)
-  is skipped, because some devices reject it with "Invalid argument".
 
 ## [0.1.0] — 2026-12-08
 
