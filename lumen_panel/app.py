@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 
-from gi.repository import Adw, Gio, GLib
+from gi.repository import Adw, Gio, GLib, Gtk
 
 from .backend import Backend
 from .profiles import CONFIG_DIR, Config, ProfileStore
@@ -66,5 +66,6 @@ def run(args: list[str], mock: bool = False) -> int:
         print(f"lumen-panel: cannot reach the session bus: {exc.message}", file=sys.stderr)
         return 1
     backend.poll_overrides = config.poll_rate_overrides()
+    Gtk.Window.set_default_icon_name(APP_ID)  # window icon on X11 and in panels
     app = LumenPanelApp(backend, ProfileStore(root), config)
     return app.run([sys.argv[0], *args])

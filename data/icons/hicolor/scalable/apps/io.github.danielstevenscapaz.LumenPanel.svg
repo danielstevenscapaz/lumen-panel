@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Lumen Panel</title>
+
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#26334d"/>
+      <stop offset="0.55" stop-color="#121826"/>
+      <stop offset="1" stop-color="#080a10"/>
+    </linearGradient>
+
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f5c95a" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#e3b341" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#e3b341" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#f5c95a" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#e3b341" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="slat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffdc8a"/>
+      <stop offset="1" stop-color="#e08a3c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- soft, dark tile so the mark works on light and dark shelves -->
+  <rect x="14" y="14" width="228" height="228" rx="58" fill="url(#tile)"/>
+  <rect x="14" y="14" width="228" height="228" rx="58" fill="none"
+        stroke="#ffffff" stroke-opacity="0.10" stroke-width="2"/>
+
+  <!-- light leaving the panel -->
+  <ellipse cx="128" cy="104" rx="100" ry="84" fill="url(#glow)"/>
+  <path d="M84 96 L172 96 L208 18 L48 18 Z" fill="url(#beam)"/>
+
+  <!-- the panel -->
+  <rect x="46" y="92" width="164" height="126" rx="26" fill="#06080d"
+        stroke="#3f5273" stroke-width="2"/>
+  <rect x="46" y="92" width="164" height="126" rx="26" fill="none"
+        stroke="#000000" stroke-opacity="0.5" stroke-width="6"/>
+
+  <!-- light leaking out of the top edge -->
+  <rect x="60" y="90" width="136" height="6" rx="3" fill="#ffd884" opacity="0.75"/>
+
+  <!-- three lit slats, brightest at the top -->
+  <rect x="70" y="108" width="116" height="22" rx="11" fill="url(#slat)"/>
+  <rect x="70" y="142" width="116" height="22" rx="11" fill="#e3b341" opacity="0.55"/>
+  <rect x="70" y="176" width="116" height="22" rx="11" fill="#e3b341" opacity="0.26"/>
+
+  <!-- highlight along the brightest slat -->
+  <rect x="75" y="111" width="106" height="6" rx="3" fill="#ffffff" opacity="0.38"/>
+</svg>

@@ -69,7 +69,7 @@ devices at any time.
 ## Install
 
 ```bash
-make install     # ~/.local/bin/lumen-panel and a .desktop entry
+make install     # ~/.local/bin/lumen-panel, a .desktop entry and the app icon
 ```
 
 No systemd units, no root. `make uninstall` removes all of it.
@@ -147,6 +147,7 @@ found. It is a manual check, not something to run in CI.
 ## Layout
 
 ```
+data/icons/hicolor/scalable/apps/  application icon (SVG, hicolor theme)
 lumen_panel/
 ├── backend.py          transport-independent model: Backend, Device, Zone
 ├── dbus.py             the real daemon on the session bus (org.razer)

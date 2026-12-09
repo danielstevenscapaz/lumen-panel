@@ -29,6 +29,8 @@ in behaviour.
 - Signature-aware effect discovery: the number of colour pickers follows the
   daemon's actual method arguments (e.g. BlackWidow 2013's argument-less
   `setStatic`), not just the catalogue default.
+- Application icon: a dark tile with three lit slats and light escaping the
+  top, installed into the hicolor icon theme and used as the window icon.
 - Mock Naga Hex V2 and BlackWidow 2013 devices, plus Wheel and Breathing
   (three colours) on the mock Ornata, for hardware-free testing of the new
   effects.
