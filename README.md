@@ -89,6 +89,11 @@ Useful targets: `make probe` / `make mock` / `make test` / `make test-hw` / `mak
   theme change and at login, waiting quietly for the daemon first. If you used
   an earlier version under the old hook filename, remove that file (for example
   `20-razer-theme-sync`) after installing.
+- For Omarchy's standard window transparency, opt the panel in in
+  `~/.config/hypr/looknfeel.lua`:
+  `o.transparent_window("io\\.github\\.danielstevenscapaz\\.LumenPanel")`.
+  The default opacity is 0.985 active / 0.96 inactive, and Appearance >
+  Windows > Window Opacity toggles it along with the other opted-in windows.
 
 ## Command line
 
@@ -155,7 +160,7 @@ lumen_panel/
 ├── effects.py          effect catalogue and argument shapes
 ├── profiles.py         profile store, app config, config migration
 ├── setup_check.py      pre-flight package/group check
-├── theme.py            Omarchy palette, Hyprland rounding, GTK font → CSS
+├── theme.py            Omarchy palette, Hyprland rounding, font and text size → CSS
 ├── theme_lighting.py   lighting that follows the theme
 ├── probe.py            --probe implementation
 ├── app.py              single-instance GTK application

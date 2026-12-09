@@ -8,7 +8,7 @@ from gi.repository import Adw, Gio, GLib, Gtk
 
 from .backend import Backend
 from .profiles import CONFIG_DIR, Config, ProfileStore
-from .theme import apply_theme
+from .theme import apply_theme, watch_text_size_changes, watch_theme_changes
 
 APP_ID = "io.github.danielstevenscapaz.LumenPanel"
 
@@ -33,6 +33,8 @@ class LumenPanelApp(Adw.Application):
         self.profiles = profiles
         self.config = config
         self.window = None
+        self._theme_watcher = None
+        self._text_watcher = None
         self.connect("activate", self._on_activate)
         self.connect("command-line", self._on_command_line)
 
@@ -41,6 +43,8 @@ class LumenPanelApp(Adw.Application):
             from .ui.window import LumenPanelWindow
 
             apply_theme()
+            self._theme_watcher = watch_theme_changes()
+            self._text_watcher = watch_text_size_changes()
             self.window = LumenPanelWindow(self, self.backend, self.profiles, self.config)
             startup = self.config.startup_profile
             if startup and startup in self.profiles.list():

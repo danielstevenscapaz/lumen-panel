@@ -23,12 +23,27 @@ def _rgb(button: Gtk.ColorDialogButton) -> tuple[int, int, int]:
     return (round(c.red * 255), round(c.green * 255), round(c.blue * 255))
 
 
+def _battery_tier_class(level: float | None) -> str | None:
+    """Semantic battery colour class: green ok, yellow low, red critical.
+
+    Thresholds match the icon tiers in ``DevicePage.BATTERY_TIERS``; an
+    unknown level (the daemon's -1.0) gets no class and the bar hides.
+    """
+    if level is None or not 0 <= level <= 100:
+        return None
+    if level >= 40:
+        return "rz-batt-ok"
+    if level >= 15:
+        return "rz-batt-low"
+    return "rz-batt-critical"
+
+
 class DevicePage(Gtk.Box):
     """Everything adjustable on one device, in collapsible sections."""
 
     def __init__(self, device: Device, config, on_error):
         super().__init__(
-            orientation=Gtk.Orientation.VERTICAL, spacing=12,
+            orientation=Gtk.Orientation.VERTICAL, spacing=8,
             margin_top=12, margin_bottom=18, margin_start=14, margin_end=14,
         )
         self.device = device
@@ -501,14 +516,18 @@ class DevicePage(Gtk.Box):
 
     # -- battery -------------------------------------------------------------
     BATTERY_TIERS = ((80, "battery-full"), (40, "battery-good"), (15, "battery-low"), (0, "battery-caution"))
+    BATTERY_CSS_CLASSES = ("rz-batt-ok", "rz-batt-low", "rz-batt-critical")
 
     def _build_battery(self) -> Adw.PreferencesGroup:
         group = Adw.PreferencesGroup()
         self.battery_row = Adw.ActionRow(title="Battery")
         self.battery_icon = Gtk.Image(valign=Gtk.Align.CENTER)
+        # No css_classes= here: passing classes at construction replaces
+        # LevelBar's own horizontal/continuous classes, and the theme only
+        # sizes its blocks under .horizontal — the bar collapsed to height 0.
         self.battery_bar = Gtk.LevelBar(
             min_value=0, max_value=100, value=0, width_request=150,
-            valign=Gtk.Align.CENTER, css_classes=["rz-battery"],
+            valign=Gtk.Align.CENTER,
         )
         self.battery_label = Gtk.Label(width_request=64, xalign=1, css_classes=["dim-label"])
         self.battery_row.add_prefix(self.battery_icon)
@@ -524,8 +543,13 @@ class DevicePage(Gtk.Box):
         level = d.battery
         known = level is not None and 0 <= level <= 100
         self.battery_bar.set_visible(known)
+        tier_class = _battery_tier_class(level if known else None)
+        for css_class in self.BATTERY_CSS_CLASSES:
+            self.battery_bar.remove_css_class(css_class)
         if known:
             self.battery_bar.set_value(level)
+            if tier_class is not None:
+                self.battery_bar.add_css_class(tier_class)
         self.battery_label.set_text(f"{level:.0f}%" if known else "unknown")
         subtitle = "Charging" if d.charging else ("On battery" if d.charging is False else "")
         self.battery_row.set_subtitle(subtitle)

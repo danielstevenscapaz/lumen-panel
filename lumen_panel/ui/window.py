@@ -5,11 +5,11 @@ from __future__ import annotations
 import sys
 from datetime import datetime
 
-from gi.repository import Adw, Gtk, Pango
+from gi.repository import Adw, GLib, Gtk, Pango
 
-from ..backend import Device
+from ..backend import Device, RazerError
 from ..theme_lighting import apply_to_all
-from .device_page import DevicePage
+from .device_page import DevicePage, _battery_tier_class
 
 ICONS = {
     "mouse": "input-mouse-symbolic",
@@ -44,16 +44,19 @@ class LumenPanelWindow(Adw.ApplicationWindow):
         self.devices: list[Device] = []
         self.pages: dict[str, DevicePage] = {}
         self.rows: list[Gtk.ListBoxRow] = []
+        self.battery_labels: dict[str, Gtk.Label] = {}
         self.selected: str | None = None
         self.last_profile: str | None = config.startup_profile
         self._filling = False
         self._updating_profiles = False
+        self._banner_timeout = 0
         self.set_default_size(720, 520)
         self.set_size_request(660, 440)
         self._build()
         self._refresh_profiles()
         self.reload()
         backend.watch(self.reload)
+        GLib.timeout_add_seconds(60, self._refresh_sidebar_batteries)
 
     # -- layout --------------------------------------------------------------
     def _build(self) -> None:
@@ -98,8 +101,13 @@ class LumenPanelWindow(Adw.ApplicationWindow):
         self.header.pack_end(self._save_button())
         self.header.pack_end(self._profile_button())
         self.header.pack_end(self._theme_button())
+        # Errors use a banner, not a toast: Adw.Toast takes no CSS classes,
+        # so only a real widget can carry the semantic red error colour.
+        self.error_banner = Adw.Banner(css_classes=["rz-banner-error"])
+        self.error_banner.set_revealed(False)
         content_toolbar = Adw.ToolbarView(content=self.stack, css_classes=["rz-content"])
         content_toolbar.add_top_bar(self.header)
+        content_toolbar.add_top_bar(self.error_banner)
         self.content_page = Adw.NavigationPage(title="Lumen Panel", child=content_toolbar)
         self.split.set_content(self.content_page)
 
@@ -208,12 +216,19 @@ class LumenPanelWindow(Adw.ApplicationWindow):
         try:
             self.device_list.remove_all()
             self.rows = []
+            self.battery_labels = {}
             for device in self.devices:
                 row = Adw.ActionRow(
                     title=device.name,
                     subtitle=TYPE_LABELS.get(device.type, device.type.capitalize()),
                 )
                 row.add_prefix(Gtk.Image(icon_name=device_icon(device.type), pixel_size=24))
+                if device.battery is not None:
+                    # Hidden until a known level is read; refreshed below.
+                    label = Gtk.Label()
+                    row.add_suffix(label)
+                    self.battery_labels[device.serial] = label
+                    self._update_battery_label(device)
                 row.set_name(device.serial)
                 self.device_list.append(row)
                 self.rows.append(row)
@@ -239,6 +254,39 @@ class LumenPanelWindow(Adw.ApplicationWindow):
             self.stack.set_visible_child_name("empty")
             self.title_label.set_label("Lumen Panel")
             self.content_page.set_title("Lumen Panel")
+
+    def _update_battery_label(self, device: Device) -> None:
+        label = self.battery_labels.get(device.serial)
+        if label is None:
+            return
+        level = device.battery
+        known = level is not None and 0 <= level <= 100
+        label.set_visible(known)
+        if not known:
+            return
+        label.set_text(f"{level:.0f}%")
+        for css_class in ("rz-batt-ok", "rz-batt-low", "rz-batt-critical"):
+            label.remove_css_class(css_class)
+        tier_class = _battery_tier_class(level)
+        if tier_class is not None:
+            label.add_css_class(tier_class)
+
+    def _refresh_sidebar_batteries(self) -> bool:
+        """Refresh sidebar charge percentages; the device page has its own timer.
+
+        Battery level has no change signal in the daemon, so this polls
+        once a minute — but only while the window is showing.
+        """
+        if self.is_visible():
+            for device in self.devices:
+                if device.battery is None:
+                    continue
+                try:
+                    device._refresh_battery()
+                except RazerError:
+                    pass
+                self._update_battery_label(device)
+        return GLib.SOURCE_CONTINUE
 
     def _on_device_selected(self, _listbox, row) -> None:
         if self._filling or row is None:
@@ -387,7 +435,16 @@ class LumenPanelWindow(Adw.ApplicationWindow):
 
     def on_error(self, message: str) -> None:
         print(f"lumen-panel: {message}", file=sys.stderr)
-        self.toast(message)
+        self.error_banner.set_title(message)
+        self.error_banner.set_revealed(True)
+        if self._banner_timeout:
+            GLib.source_remove(self._banner_timeout)
+        self._banner_timeout = GLib.timeout_add_seconds(4, self._hide_error_banner)
+
+    def _hide_error_banner(self) -> bool:
+        self._banner_timeout = 0
+        self.error_banner.set_revealed(False)
+        return GLib.SOURCE_REMOVE
 
     def toggle(self) -> None:
         if self.is_visible() and self.is_active():

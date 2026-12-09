@@ -6,6 +6,37 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+UI design pass: revisit the layout, spacing and visual polish of the device pages
+and header, without changing what the panel does.
+
+### Changed
+- The panel follows Omarchy theme changes live: switching theme re-colours the
+  open window immediately, without a restart.
+- UI text now uses Omarchy's monospace font (the alias `omarchy font set`
+  owns) instead of GTK's interface font.
+- Text size follows `omarchy display text size`: the panel is sized from the
+  shell's base-size and updates live when it changes.
+- Corners follow Hyprland's window rounding exactly, including sharp corners
+  when rounding is 0.
+- Documented opting the panel into Omarchy's standard window transparency
+  via `looknfeel.lua` (see README).
+- Hover, selected, pressed and keyboard-focus states now use the Omarchy
+  shell's alpha-fill tokens; the selected device row is a translucent fill
+  instead of the opaque selection colour.
+- Colours are used by role: the battery bar is green/yellow/red by charge
+  tier and errors are shown in a red banner, while the accent colour stays
+  reserved for primary actions and active controls.
+- Sidebar rows for battery devices show the charge percentage beside the
+  device name, coloured by tier and refreshed every minute.
+- Text on accent and error surfaces now follows the Omarchy app template's
+  WCAG accentForeground rule (relative luminance), including banner text.
+- Density follows the Omarchy shell's spacing: tighter preference rows and
+  group gaps, with controls at the shell's 28px height.
+
+### Fixed
+- Battery level bar renders again: passing CSS classes at construction wiped
+  LevelBar's orientation class, collapsing the bar to zero height.
+
 ## [0.2.1] — 2026-12-09
 
 ### Added
