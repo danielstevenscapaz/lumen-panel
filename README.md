@@ -76,19 +76,19 @@ No systemd units, no root. `make uninstall` removes all of it.
 
 Useful targets: `make probe` / `make mock` / `make test` / `make test-hw` / `make hook`.
 
-`make hook` installs the theme-follow hook (see below) with
-`omarchy hook install theme-set`. If an earlier version of the hook is already
-present, it is updated in place so existing callers keep working.
+`make hook` installs the theme-follow hook for both theme changes and login
+(`omarchy hook install theme-set` and `post-boot`).
 
 ## Theme following
 
 - The **Theme colours** button in the header applies the current theme's colours
   on demand.
 - `lumen-panel --apply-theme` does the same without a window.
-- The `theme-set.d` hook runs it after every theme change and after every boot
-  (when also called from `post-boot.d`), waiting quietly for the daemon to come
-  up first. If you used the panel under its earlier name, run `make hook` once
-  to point the hook at the new binary.
+- `make hook` installs `lumen-panel-theme-hook.sh` into the `theme-set.d` and
+  `post-boot.d` hook directories, so the lighting follows the theme on every
+  theme change and at login, waiting quietly for the daemon first. If you used
+  an earlier version under the old hook filename, remove that file (for example
+  `20-razer-theme-sync`) after installing.
 
 ## Command line
 

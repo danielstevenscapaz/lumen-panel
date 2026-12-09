@@ -6,16 +6,12 @@ PKGDIR   ?= $(DATADIR)/lumen-panel
 
 .PHONY: install uninstall probe mock test test-hw hook
 
-# Install the theme-follow hook. If a hook from an earlier version is already
-# present (possibly called from post-boot.d), update it in place so existing
-# callers keep working; otherwise use omarchy hook install.
+# Install the theme-follow hook for theme changes and for login. The same
+# script works in either hook directory: it reads the current theme itself and
+# waits for the daemon, so it needs no arguments.
 hook:
-	@if [ -f "$(HOME)/.config/omarchy/hooks/theme-set.d/20-razer-theme-sync" ]; then \
-		install -m 755 bin/lumen-panel-theme-hook.sh \
-			"$(HOME)/.config/omarchy/hooks/theme-set.d/20-razer-theme-sync"; \
-	else \
-		omarchy hook install theme-set bin/lumen-panel-theme-hook.sh; \
-	fi
+	omarchy hook install theme-set bin/lumen-panel-theme-hook.sh
+	omarchy hook install post-boot bin/lumen-panel-theme-hook.sh
 
 install:
 	install -d "$(BINDIR)" "$(APPDIR)" "$(PKGDIR)"

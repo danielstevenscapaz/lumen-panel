@@ -42,6 +42,9 @@ in behaviour.
   device title fits the header at the compact window size.
 - X11 windows report the `lumen-panel` window class instead of `__main__.py`.
 - Relicensed under MIT, with a trademark disclaimer.
+- Theme-follow hook is installed as `lumen-panel-theme-hook.sh` in both
+  `theme-set.d` and `post-boot.d`; it no longer uses the old
+  `20-razer-theme-sync` filename.
 
 ### Fixed
 - Mock runs (`--mock`) no longer write DPI stages into the real configuration
@@ -89,8 +92,7 @@ Initial release.
 - Theme colours button in the header; effect-aware (colour-based effects keep
   their effect and take the theme colours, colour-less effects switch to static).
 - `lumen-panel --apply-theme` headless mode.
-- Omarchy `theme-set.d` hook (installed as `20-razer-theme-sync`, keeping the
-  existing post-boot caller) that waits for the daemon after login and applies
+- Omarchy `theme-set.d` hook that waits for the daemon after login and applies
   theme colours on every theme change and boot.
 
 ### Tooling
