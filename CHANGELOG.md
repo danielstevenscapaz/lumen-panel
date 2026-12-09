@@ -48,6 +48,8 @@ in behaviour.
   directory.
 - The hardware test no longer writes profiles into the real configuration
   directory, and restores the device state it found.
+- Writing a value a device already reports (DPI, polling rate, game/macro mode)
+  is skipped, because some devices reject it with "Invalid argument".
 
 ## [0.1.0] — 2026-12-08
 

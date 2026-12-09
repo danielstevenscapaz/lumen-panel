@@ -320,6 +320,8 @@ class Device(abc.ABC):
             raise RazerError("DPI is not supported by this device")
         x = int(x)
         y = x if (y is None or not self.dpi_xy) else int(y)
+        if self.dpi == (x, y):
+            return  # some devices reject a write of the value they already have
         self.call(self._dpi_iface, "setDPI", x, y)
         self.dpi = (x, y)
 
@@ -346,6 +348,8 @@ class Device(abc.ABC):
         if self.poll_rate is None:
             raise RazerError("Polling rate is not supported by this device")
         hz = int(hz)
+        if self.poll_rate == hz:
+            return
         self.call(MISC, "setPollRate", hz)
         self.poll_rate = hz
 
@@ -356,6 +360,8 @@ class Device(abc.ABC):
     def set_game_mode(self, enabled: bool) -> None:
         if self.game_mode is None:
             raise RazerError("Game mode is not supported by this device")
+        if self.game_mode == bool(enabled):
+            return
         self.call(GAME_MODE, "setGameMode", bool(enabled))
         self.game_mode = bool(enabled)
 
@@ -366,6 +372,8 @@ class Device(abc.ABC):
     def set_macro_mode(self, enabled: bool) -> None:
         if self.macro_mode is None:
             raise RazerError("Macro mode is not supported by this device")
+        if self.macro_mode == bool(enabled):
+            return
         self.call(MACRO_MODE, "setMacroMode", bool(enabled))
         self.macro_mode = bool(enabled)
 

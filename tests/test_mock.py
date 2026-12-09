@@ -98,6 +98,14 @@ class MockBackendTest(unittest.TestCase):
         naga = next(d for n, d in devices().items() if "Naga" in n)
         self.assertLess(naga.battery, 0)  # daemon's "unknown" value
 
+    def test_noop_writes_are_skipped(self):
+        """Devices reject writes of the value they already have; do not send them."""
+        mouse = next(d for n, d in devices().items() if "DeathAdder" in n)
+        mouse.set_dpi(1800, 1800)  # the mock's current value
+        mouse.set_poll_rate(500)
+        mouse.zones[0].set_brightness(mouse.zones[0].brightness)
+        self.assertEqual(mouse.dpi, (1800, 1800))
+
     def test_theme_colours_use_accent(self):
         hexes = [rgb_to_hex(c) for c in theme_colors({"accent": "#e3b341", "cyan": "#4fd1c5"})]
         self.assertEqual(hexes[0], "#e3b341")
