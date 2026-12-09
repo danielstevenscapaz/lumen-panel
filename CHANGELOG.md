@@ -6,8 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-UI design pass: revisit the layout, spacing and visual polish of the device pages
-and header, without changing what the panel does.
+## [0.3.0] — 2026-12-09
 
 ### Changed
 - The panel follows Omarchy theme changes live: switching theme re-colours the
